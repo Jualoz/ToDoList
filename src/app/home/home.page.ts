@@ -6,6 +6,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CategoryService } from '../services/category';
 import { Category } from '../models/category';
+import { FeatureFlagService } from '../services/feature-flag';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-home',
@@ -34,26 +36,48 @@ import { Category } from '../models/category';
 export class HomePage {
   tasks: Task[] = [];
   newTask: string = '';
-
+  
   newCategory: string = '';
   filterCategoryId?: number;
   categories: Category[] = [];
   selectedCategoryId?: number;
   
+  categoriesEnabled = false;
+  private sub?: Subscription;
+  
   constructor(
     private taskService: TaskService, 
-    private categoryService: CategoryService
+    private categoryService: CategoryService,
+    private featureFlagService: FeatureFlagService
   ) {}
 
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
+    await this.featureFlagService.init();
     this.tasks = this.taskService.getTasks();
-    this.categories = this.categoryService.getCategories();
+    
+    this.sub = this.featureFlagService.getCategoriesEnabled$().subscribe(enabled => {
+      this.categoriesEnabled = enabled;
+      
+      if (enabled) {
+        this.categories = this.categoryService.getCategories();
+      } else {
+        this.filterCategoryId = undefined;
+        this.selectedCategoryId = undefined;
+      }
+    });
+  }
+  
+  ionViewWillLeave() {
+    this.sub?.unsubscribe();
   }
 
   addTask() {
-    if (!this.newTask.trim()) return;
+    if (!this.newTask.trim()) {
+      return; 
+    }
 
-    this.taskService.addTask(this.newTask, this.selectedCategoryId);
+    const categoryId = this.categoriesEnabled ? this.selectedCategoryId : undefined;
+    this.taskService.addTask(this.newTask, categoryId);
     this.newTask = '';
     this.selectedCategoryId = undefined;
     this.tasks = this.taskService.getTasks();

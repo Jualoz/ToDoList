@@ -5,56 +5,62 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-card>
-    <ion-card-content>
-      <ion-card-subtitle> Categories </ion-card-subtitle>
-      
-      <ion-item>
-        <ion-input [(ngModel)]="newCategory" placeholder="New Category"></ion-input>
-        <ion-button (click)="addCategory()">Add</ion-button>
-      </ion-item>
-
-      <ion-list>
-        @for (cat of categories; track cat.id) {
-          <ion-item>
-            <ion-label>
-              <div> {{ cat.name }} </div>
-            </ion-label>
-            
-            <ion-button color="danger" (click)="deleteCategory(cat.id)">
-              X
-            </ion-button>
-          </ion-item>
-        }
-      </ion-list>
-    </ion-card-content>
-  </ion-card>
+  @if (categoriesEnabled) {
+    <ion-card>
+      <ion-card-content>
+        <ion-card-subtitle> Categories </ion-card-subtitle>
+        
+        <ion-item>
+          <ion-input [(ngModel)]="newCategory" placeholder="New Category"></ion-input>
+          <ion-button (click)="addCategory()">Add</ion-button>
+        </ion-item>
+        
+        <ion-list>
+          @for (cat of categories; track cat.id) {
+            <ion-item>
+              <ion-label>
+                <div> {{ cat.name }} </div>
+              </ion-label>
+              
+              <ion-button color="danger" (click)="deleteCategory(cat.id)">
+                X
+              </ion-button>
+            </ion-item>
+          }       
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  }
 
   <ion-card>
     <ion-card-content>
       <ion-card-subtitle> Tasks </ion-card-subtitle>
       <ion-item>
         <ion-input [(ngModel)]="newTask" placeholder="New Task"></ion-input>
-        <ion-select [(ngModel)]="selectedCategoryId" placeholder="Categoría">
-          @for (cat of categories; track cat.id) {
-            <ion-select-option [value]="cat.id">
-              {{ cat.name }}
-            </ion-select-option>
-          }
-        </ion-select>
+        @if (categoriesEnabled) {
+          <ion-select [(ngModel)]="selectedCategoryId" placeholder="Category">
+            @for (cat of categories; track cat.id) {
+              <ion-select-option [value]="cat.id">
+                {{ cat.name }}
+              </ion-select-option>
+            }
+          </ion-select>
+        }
         <ion-button (click)="addTask()">Add</ion-button>
       </ion-item>
 
-      <ion-item>
-        <ion-select [(ngModel)]="filterCategoryId" placeholder="Filtrar">
-          <ion-select-option [value]="undefined">Todas</ion-select-option>
-          @for (cat of categories; track cat.id) {
-            <ion-select-option [value]="cat.id">
-              {{ cat.name }}
-            </ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
+      @if (categoriesEnabled) {
+        <ion-item>
+          <ion-select [(ngModel)]="filterCategoryId" placeholder="Filter">
+            <ion-select-option [value]="undefined">All</ion-select-option>
+            @for (cat of categories; track cat.id) {
+              <ion-select-option [value]="cat.id">
+                {{ cat.name }}
+              </ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      }
       
       <ion-list>
         @for (task of filteredTasks; track task.id) {
