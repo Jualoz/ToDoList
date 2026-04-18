@@ -24,11 +24,12 @@ export class TaskService {
     return this.tasks;
   }
 
-  addTask(title: string) {
+  addTask(title: string, categoryId?: number) {
     const newTask: Task = {
       id: Date.now(),
       title,
       completed: false,
+      categoryId
     };
     this.tasks.push(newTask);
     this.save();

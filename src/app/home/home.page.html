@@ -5,27 +5,81 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-item>
-    <ion-input [(ngModel)]="newTask" placeholder="New Task"></ion-input>
-    <ion-button (click)="addTask()">Add</ion-button>
-  </ion-item>
-  
-  <ion-list>
-    @for (task of tasks; track task.id) {
+  <ion-card>
+    <ion-card-content>
+      <ion-card-subtitle> Categories </ion-card-subtitle>
+      
       <ion-item>
-        <ion-checkbox 
-          slot="start" 
-          [checked]="task.completed" 
-          (ionChange)="toggleTask(task.id)">
-        </ion-checkbox>
-        <ion-label [style.textDecoration]="task.completed ? 'line-through' : 'none'">
-          {{ task.title }}
-        </ion-label>
-        
-        <ion-button color="danger" (click)="deleteTask(task.id)">
-          X
-        </ion-button>
+        <ion-input [(ngModel)]="newCategory" placeholder="New Category"></ion-input>
+        <ion-button (click)="addCategory()">Add</ion-button>
       </ion-item>
-    }
-  </ion-list>
+
+      <ion-list>
+        @for (cat of categories; track cat.id) {
+          <ion-item>
+            <ion-label>
+              <div> {{ cat.name }} </div>
+            </ion-label>
+            
+            <ion-button color="danger" (click)="deleteCategory(cat.id)">
+              X
+            </ion-button>
+          </ion-item>
+        }
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-card-subtitle> Tasks </ion-card-subtitle>
+      <ion-item>
+        <ion-input [(ngModel)]="newTask" placeholder="New Task"></ion-input>
+        <ion-select [(ngModel)]="selectedCategoryId" placeholder="Categoría">
+          @for (cat of categories; track cat.id) {
+            <ion-select-option [value]="cat.id">
+              {{ cat.name }}
+            </ion-select-option>
+          }
+        </ion-select>
+        <ion-button (click)="addTask()">Add</ion-button>
+      </ion-item>
+
+      <ion-item>
+        <ion-select [(ngModel)]="filterCategoryId" placeholder="Filtrar">
+          <ion-select-option [value]="undefined">Todas</ion-select-option>
+          @for (cat of categories; track cat.id) {
+            <ion-select-option [value]="cat.id">
+              {{ cat.name }}
+            </ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      
+      <ion-list>
+        @for (task of filteredTasks; track task.id) {
+          <ion-item>
+            <ion-checkbox 
+              slot="start" 
+              [checked]="task.completed" 
+              (ionChange)="toggleTask(task.id)">
+            </ion-checkbox>
+            <ion-label>
+              <div [style.textDecoration]="task.completed ? 'line-through' : 'none'">
+                {{ task.title }}
+              </div>
+              @if (task.categoryId) {
+                <small>
+                  {{ getCategoryName(task.categoryId) }}
+                </small>
+              }
+            </ion-label>
+            <ion-button color="danger" (click)="deleteTask(task.id)">
+              X
+            </ion-button>
+          </ion-item>
+        }
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
 </ion-content>
