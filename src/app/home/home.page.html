@@ -21,7 +21,10 @@
               <ion-label>
                 <div> {{ cat.name }} </div>
               </ion-label>
-              
+
+              <ion-button color="success" (click)="editCategory(cat.id)">
+                Edit
+              </ion-button>
               <ion-button color="danger" (click)="deleteCategory(cat.id)">
                 X
               </ion-button>
@@ -52,7 +55,7 @@
       @if (categoriesEnabled) {
         <ion-item>
           <ion-select [(ngModel)]="filterCategoryId" placeholder="Filter">
-            <ion-select-option [value]="undefined">All</ion-select-option>
+            <ion-select-option [value]="null">All</ion-select-option>
             @for (cat of categories; track cat.id) {
               <ion-select-option [value]="cat.id">
                 {{ cat.name }}
@@ -74,12 +77,15 @@
               <div [style.textDecoration]="task.completed ? 'line-through' : 'none'">
                 {{ task.title }}
               </div>
-              @if (task.categoryId) {
+              @if (task.categoryId && categoriesEnabled) {
                 <small>
                   {{ getCategoryName(task.categoryId) }}
                 </small>
               }
             </ion-label>
+            <ion-button color="success" (click)="editTask(task)">
+              Edit
+            </ion-button>
             <ion-button color="danger" (click)="deleteTask(task.id)">
               X
             </ion-button>

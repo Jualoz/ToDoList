@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { IonButton, IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonInput, IonList, IonLabel, IonCheckbox, IonSelect, IonSelectOption, IonCardSubtitle, IonCard, IonCardContent } from '@ionic/angular/standalone';
 import { TaskService } from '../services/task';
 import { Task } from '../models/task';
 import { CommonModule } from '@angular/common';
@@ -8,29 +7,19 @@ import { CategoryService } from '../services/category';
 import { Category } from '../models/category';
 import { FeatureFlagService } from '../services/feature-flag';
 import { Subscription } from 'rxjs';
+import { IONIC_BASIC, IONIC_CARD, IONIC_FORM, IONIC_LIST } from '../shared/ionic.module';
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [IonCard, 
+  imports: [ 
     CommonModule,
     FormsModule,
-    IonButton,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonContent,
-    IonItem,
-    IonInput,
-    IonList,
-    IonLabel,
-    IonCheckbox,
-    IonSelect, 
-    IonSelectOption,
-    IonCardSubtitle,
-    IonCard,
-    IonCardContent
+    IONIC_CARD,
+    IONIC_FORM,
+    IONIC_LIST,
+    IONIC_BASIC
   ],
 })
 export class HomePage {
@@ -83,6 +72,15 @@ export class HomePage {
     this.tasks = this.taskService.getTasks();
   }
 
+  editTask(task: Task) {
+    const newTitle = prompt('New task title', task.title);
+    if (newTitle && newTitle.trim()) {
+      const categoryId = this.categoriesEnabled ? this.selectedCategoryId : undefined;
+      this.taskService.editTask(task.id, newTitle, categoryId);
+      this.tasks = this.taskService.getTasks();
+    }
+  }
+
   toggleTask(id: number) {
     this.taskService.toggleTask(id);
   }
@@ -106,8 +104,17 @@ export class HomePage {
   }
 
   deleteCategory(id: number) {
+    this.tasks.filter(t => t.categoryId === id).forEach(t => this.taskService.editTask(t.id, t.title));
     this.categoryService.deleteCategory(id);
     this.categories = this.categoryService.getCategories();
+  }
+
+  editCategory(id: number) {
+    const newName = prompt('New category name');
+    if (newName && newName.trim()) {
+      this.categoryService.editCategory(id, newName);
+      this.categories = this.categoryService.getCategories();
+    }
   }
 
   get filteredTasks(): Task[] {

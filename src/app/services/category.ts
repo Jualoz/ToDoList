@@ -34,6 +34,14 @@ export class CategoryService {
     this.save();
   }
 
+  editCategory(id: number, name: string) {
+    const category = this.categories.find(c => c.id === id);
+    if (category) {
+      category.name = name;
+      this.save();
+    }
+  }
+
   deleteCategory(id: number) {
     this.categories = this.categories.filter(c => c.id !== id);
     this.save();

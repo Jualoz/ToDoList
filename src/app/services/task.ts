@@ -44,6 +44,15 @@ export class TaskService {
     }
   }
 
+  editTask(id: number, title: string, categoryId?: number) {
+    const task = this.tasks.find((t) => t.id === id);
+    if (task) {
+      task.title = title;
+      task.categoryId = categoryId;
+      this.save();
+    }
+  }
+
   deleteTask(id: number) {
     this.tasks = this.tasks.filter((t) => t.id !== id);
     this.save();
