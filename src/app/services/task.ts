@@ -24,12 +24,13 @@ export class TaskService {
     return this.tasks;
   }
 
-  addTask(title: string, categoryId?: number) {
+  addTask(title: string, categoryId?: number, date?: string) {
     const newTask: Task = {
       id: Date.now(),
       title,
       completed: false,
-      categoryId
+      categoryId,
+      date
     };
     this.tasks.push(newTask);
     this.save();
@@ -44,11 +45,12 @@ export class TaskService {
     }
   }
 
-  editTask(id: number, title: string, categoryId?: number) {
+  editTask(id: number, title: string, categoryId?: number, date?: string) {
     const task = this.tasks.find((t) => t.id === id);
     if (task) {
       task.title = title;
       task.categoryId = categoryId;
+      task.date = date;
       this.save();
     }
   }

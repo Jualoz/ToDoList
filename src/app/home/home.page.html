@@ -1,6 +1,11 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>To-Do List</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openAddTaskModal()">
+        <ion-icon name="add" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -12,86 +17,257 @@
         
         <ion-item>
           <ion-input [(ngModel)]="newCategory" placeholder="New Category"></ion-input>
-          <ion-button (click)="addCategory()">Add</ion-button>
+          <ion-button (click)="addCategory()" slot="end"> Add </ion-button>
         </ion-item>
-        
-        <ion-list>
+
+        <ion-list lines="none">
           @for (cat of categories; track cat.id) {
             <ion-item>
-              <ion-label>
-                <div> {{ cat.name }} </div>
-              </ion-label>
-
-              <ion-button color="success" (click)="editCategory(cat.id)">
-                Edit
+              <ion-label>{{ cat.name }}</ion-label>
+              <ion-button fill="clear" color="success" (click)="openEditCategoryModal(cat)">
+                <ion-icon name="create"></ion-icon>
               </ion-button>
-              <ion-button color="danger" (click)="deleteCategory(cat.id)">
-                X
+              <ion-button fill="clear" color="danger" (click)="deleteCategory(cat.id)">
+                <ion-icon name="trash"></ion-icon>
               </ion-button>
             </ion-item>
-          }       
+          }
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-item>
+      <ion-select [(ngModel)]="filterCategoryId" placeholder="Filter">
+        <ion-select-option [value]="null"> All </ion-select-option>
+        @for (cat of categories; track cat.id) {
+          <ion-select-option [value]="cat.id">{{ cat.name }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+  }
+
+  @for (group of groupedTasks; track group.dateKey) {
+    <ion-card [color]="isPastGroup(group.dateKey) ? 'warning' : ''">
+      <ion-card-header>
+        <ion-card-title> {{ group.label }} </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full">
+          @for (task of group.tasks; track task.id) {
+            <ion-item>
+              <ion-checkbox
+                slot="start"
+                [checked]="task.completed"
+                (ionChange)="toggleTask(task.id)">
+              </ion-checkbox>
+              <ion-label>
+                <div [style.textDecoration]="task.completed ? 'line-through' : 'none'">
+                  {{ task.title }}
+                </div>
+                @if (categoriesEnabled && task.categoryId) {
+                  <small>{{ getCategoryName(task.categoryId) }}</small>
+                }
+              </ion-label>
+              <ion-button fill="clear" color="success" (click)="openEditTaskModal(task)">
+                <ion-icon name="create"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" color="danger" (click)="deleteTask(task.id)">
+                <ion-icon name="trash"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
         </ion-list>
       </ion-card-content>
     </ion-card>
   }
 
-  <ion-card>
-    <ion-card-content>
-      <ion-card-subtitle> Tasks </ion-card-subtitle>
-      <ion-item>
-        <ion-input [(ngModel)]="newTask" placeholder="New Task"></ion-input>
-        @if (categoriesEnabled) {
-          <ion-select [(ngModel)]="selectedCategoryId" placeholder="Category">
-            @for (cat of categories; track cat.id) {
-              <ion-select-option [value]="cat.id">
-                {{ cat.name }}
-              </ion-select-option>
-            }
-          </ion-select>
-        }
-        <ion-button (click)="addTask()">Add</ion-button>
-      </ion-item>
+  @if (groupedTasks.length === 0) {
+    <div class="ion-text-center ion-padding">
+      <ion-icon name="checkmark" size="large" color="medium"></ion-icon>
+      <p>There are no tasks. Tap + to add one!</p>
+    </div>
+  }
 
-      @if (categoriesEnabled) {
-        <ion-item>
-          <ion-select [(ngModel)]="filterCategoryId" placeholder="Filter">
-            <ion-select-option [value]="null">All</ion-select-option>
-            @for (cat of categories; track cat.id) {
-              <ion-select-option [value]="cat.id">
-                {{ cat.name }}
-              </ion-select-option>
-            }
-          </ion-select>
-        </ion-item>
-      }
-      
+</ion-content>
+
+<ion-modal #addTaskModal [initialBreakpoint]="0.75" [breakpoints]="[0, 0.75]">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>  New Task </ion-title>
+        <ion-buttons slot="start">
+          <ion-button (click)="addTaskModal.dismiss()"> Cancel </ion-button>
+        </ion-buttons>
+        <ion-buttons slot="end">
+          <ion-button strong (click)="addTask()"> Save </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
       <ion-list>
-        @for (task of filteredTasks; track task.id) {
+        <ion-item>
+          <ion-input
+            [(ngModel)]="newTask"
+            placeholder="Task title"
+            autofocus>
+          </ion-input>
+        </ion-item>
+
+        <ion-item button (click)="openAddDatePicker()">
+          <ion-icon name="calendar" slot="start"></ion-icon>
+          <ion-label>{{ selectedDate ? formatDisplayDate(selectedDate) : 'Select date (optional)' }}</ion-label>
+          @if (selectedDate) {
+            <ion-icon
+              name="close-circle-outline"
+              slot="end"
+              color="medium"
+              (click)="clearAddDate(); $event.stopPropagation()">
+            </ion-icon>
+          }
+        </ion-item>
+
+        @if (categoriesEnabled) {
           <ion-item>
-            <ion-checkbox 
-              slot="start" 
-              [checked]="task.completed" 
-              (ionChange)="toggleTask(task.id)">
-            </ion-checkbox>
-            <ion-label>
-              <div [style.textDecoration]="task.completed ? 'line-through' : 'none'">
-                {{ task.title }}
-              </div>
-              @if (task.categoryId && categoriesEnabled) {
-                <small>
-                  {{ getCategoryName(task.categoryId) }}
-                </small>
+            <ion-icon name="pricetag" slot="start"></ion-icon>
+            <ion-select [(ngModel)]="selectedCategoryId" placeholder="Category (optional)">
+              @for (cat of categories; track cat.id) {
+                <ion-select-option [value]="cat.id">{{ cat.name }}</ion-select-option>
               }
-            </ion-label>
-            <ion-button color="success" (click)="editTask(task)">
-              Edit
-            </ion-button>
-            <ion-button color="danger" (click)="deleteTask(task.id)">
-              X
-            </ion-button>
+            </ion-select>
           </ion-item>
         }
       </ion-list>
-    </ion-card-content>
-  </ion-card>
-</ion-content>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal #addDateModal [initialBreakpoint]="0.9" [breakpoints]="[0, 0.9]">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title> Select date </ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="addDateModal.dismiss()"> Cancel </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <ion-datetime
+        presentation="date"
+        [(ngModel)]="tempDate"
+        locale="es-CO"
+        [showDefaultButtons]="false">
+      </ion-datetime>
+      <ion-button expand="block" (click)="confirmAddDate()" class="ion-margin-top">
+        Confirm
+      </ion-button>
+      <ion-button expand="block" fill="outline" color="medium" (click)="clearAddDate()">
+        No date
+      </ion-button>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal #editTaskModal [initialBreakpoint]="0.75" [breakpoints]="[0, 0.75]">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title> Edit Task </ion-title>
+        <ion-buttons slot="start">
+          <ion-button (click)="editTaskModal.dismiss()"> Cancel </ion-button>
+        </ion-buttons>
+        <ion-buttons slot="end">
+          <ion-button strong (click)="confirmEditTask()"> Save </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <ion-list>
+        <ion-item>
+          <ion-input [(ngModel)]="editTitle" placeholder="Task title"></ion-input>
+        </ion-item>
+
+        <ion-item button (click)="openEditDatePicker()">
+          <ion-icon name="calendar" slot="start"></ion-icon>
+          <ion-label>{{ editDate ? formatDisplayDate(editDate) : 'Select date (optional)' }}</ion-label>
+          @if (editDate) {
+            <ion-icon
+              name="close-circle-outline"
+              slot="end"
+              color="medium"
+              (click)="clearEditDate(); $event.stopPropagation()">
+            </ion-icon>
+          }
+        </ion-item>
+
+        @if (categoriesEnabled) {
+          <ion-item>
+            <ion-icon name="pricetag" slot="start"></ion-icon>
+            <ion-select [(ngModel)]="editCategoryId" placeholder="Category (optional)">
+              <ion-select-option [value]="null"> No category </ion-select-option>
+              @for (cat of categories; track cat.id) {
+                <ion-select-option [value]="cat.id">{{ cat.name }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+        }
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal #editDateModal [initialBreakpoint]="0.9" [breakpoints]="[0, 0.9]">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title> Select date </ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="editDateModal.dismiss()"> Cancel </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <ion-datetime
+        presentation="date"
+        [(ngModel)]="editTempDate"
+        locale="es-CO"
+        [showDefaultButtons]="false">
+      </ion-datetime>
+      <ion-button expand="block" (click)="confirmEditDate()" class="ion-margin-top">
+        Confirm
+      </ion-button>
+      <ion-button expand="block" fill="outline" color="medium" (click)="clearEditDate()">
+        No date
+      </ion-button>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal #editCategoryModal [initialBreakpoint]="0.4" [breakpoints]="[0, 0.4]">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title> Edit Category </ion-title>
+        <ion-buttons slot="start">
+          <ion-button (click)="editCategoryModal.dismiss()"> Cancel </ion-button>
+        </ion-buttons>
+        <ion-buttons slot="end">
+          <ion-button strong (click)="confirmEditCategory()"> Save </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <ion-list>
+        <ion-item>
+          <ion-input
+            [(ngModel)]="editCategoryName"
+            placeholder="Category name"
+            autofocus>
+          </ion-input>
+        </ion-item>
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-modal>

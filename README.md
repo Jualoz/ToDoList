@@ -177,6 +177,34 @@ Se aplicaron `trackBy` equivalentes (`track task.id`) en los bucles de Angular 1
 
 ---
 
+## Funcionalidades adicionales (plus)
+ 
+Más allá de los requerimientos de la prueba, se implementaron las siguientes mejoras para enriquecer la experiencia de usuario:
+ 
+### Fechas y agrupación de tareas
+ 
+- Cada tarea puede tener una fecha de vencimiento opcional.
+- Las tareas se agrupan automáticamente por día en la vista principal, ordenadas cronológicamente con las tareas sin fecha al final.
+- Las etiquetas de fecha son contextuales: muestra **"Hoy"**, **"Mañana"** o la fecha formateada en `DD/MM/YYYY`.
+- Los grupos con fechas vencidas se resaltan visualmente con color de advertencia.
+
+### Navegación con modales nativos de Ionic
+ 
+Todos los formularios de creación y edición se abren como **bottom sheets** (`ion-modal` con breakpoints), en lugar de formularios inline o `prompt()` del navegador. Esto da una experiencia más nativa y consistente en Android e iOS:
+ 
+- **Nueva tarea** — sheet al 75% con título, fecha y categoría.
+- **Editar tarea** — mismo sheet con los datos precargados.
+- **Editar categoría** — sheet compacto al 40% solo con el nombre.
+- **Selector de fecha** — sheet al 90% con `ion-datetime` (calendario visual nativo de Ionic), locale en español, con opción de confirmar o quitar la fecha.
+
+### UX general
+ 
+- Botón `+` en el header para agregar tareas, manteniendo la pantalla principal limpia.
+- Estado vacío con ícono e instrucción cuando no hay tareas.
+- Ícono `✕` inline para limpiar la fecha seleccionada sin abrir el calendario.
+
+---
+
 ## Licencia
 
 MIT
